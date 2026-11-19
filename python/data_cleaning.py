@@ -12,6 +12,10 @@ DISPUTE_FILE = 'data/MIDB 5.0.csv'
 MAP_DATA_FILE = 'data/map_data/ne_50m_admin_0_countries.shp'
 
 def clean_tests(tests_df):
+    """
+    Given a dataset, replaces the labels for certain countries in order to align
+    them with the labels from other datasets.
+    """
     return tests_df.replace({'Location.Country': {'USSR': 'Russia', 'USA': 'United States',
                                                   'UK': 'United Kingdom', 'FRANCE': 'France',
                                                   'CHINA': 'China', 'PAKIST': 'Pakistan',
@@ -20,8 +24,8 @@ def clean_tests(tests_df):
 
 def clean_dispute(dispute_df):
     """
-    Given a dataset containing an extensive record of international conflicts from... to
-    , filters the dataset to only track disputes from 1930 to 2014 (inclusive) that involved
+    Given a dataset containing an extensive record of international conflicts from 1816 to
+    2014, filters the dataset to only track disputes from 1930 to 2014 (inclusive) that involved
     at least one state that was/would become a nuclear power. 
     """
     countries = ['United States', 'Russia', 'United Kingdom', 'China', 'Pakistan', 'India',
@@ -37,6 +41,12 @@ def clean_dispute(dispute_df):
     return dispute_df
 
 def merge_conflict_stockpile_correlation(dispute_df, stockpile_df):
+    """
+    Given a dataset containing international dispute data and another containing nuclear 
+    stockpile data, merges the datasets based on matching country-year columns, with all
+    data from stockpile being retained if there isn't a match in the dispute dataset. 
+    Returns the merged dataset with all missing values filled by 0.
+    """
     dispute_df = clean_dispute(dispute_df)
     dispute_df = dispute_df.groupby(['stabb', 'styear']).agg(max_hostility=('hiact', 
                                                                             'max'),
@@ -49,6 +59,11 @@ def merge_conflict_stockpile_correlation(dispute_df, stockpile_df):
     return merged
 
 def plot_conflictnum_stockpile_correlation(df, country):
+    """
+    Given a merged dataset and a country, plots a dual-axis graph that tracks 
+    the country's stockpile count in red and the number of conflicts engaged in
+    in blue. Both plots share a common x-axis, which represents years.
+    """
     fig, ax1 = plt.subplots(figsize=(15, 10))
     df2 = df[df['Entity'] == country]
     sns.lineplot(x='Year', y='Number of nuclear warheads', ax=ax1, color='red', data=df2)
@@ -60,6 +75,13 @@ def plot_conflictnum_stockpile_correlation(df, country):
     plt.close(fig)
 
 def track_conflicts_among_nuclear_states(merged, dispute_df):
+    """
+    Given a merged dataset that contains the stockpile size and dispute count
+    of a given country during a given year and a dataset containing international 
+    dispute data, merges the two dataset and returns a new dataset that tracks
+    the number of conflicts a nuclear power was engaged in that involved at 
+    least one other nuclear power.
+    """
     dispute_df = clean_dispute(dispute_df)
     dispute_df = dispute_df.loc[:, ['stabb', 'styear', 'hiact', 'dispnum']]
     merged['is_armed'] = merged['Number of nuclear warheads'] > 0
@@ -77,6 +99,11 @@ def track_conflicts_among_nuclear_states(merged, dispute_df):
     return npc_df
 
 def plot_nuclear_state_conflicts(df):
+    """
+    Given a dataset that tracks the number of conflicts a nuclear power was engaged in that 
+    involved at least one other nuclear power, plots the number of conflicts all the nuclear
+    powers were involved in between themselves year-by-year.
+    """
     fig, ax = plt.subplots(figsize=(15, 10))
     sns.lineplot(data=df, x='Year', y='dispnum', hue='Entity')
     plt.savefig('plots/frequency_inter-nuclear_disputes.png', bbox_inches='tight')
@@ -84,9 +111,15 @@ def plot_nuclear_state_conflicts(df):
 
 
 def plot_conflictlvl_stockpile_correlation(df, country):
+    """
+    Given a merged dataset and a country, plots a dual-axis graph that tracks 
+    the country's stockpile count in red and its maximum hostility level reached
+    in blue. Both plots share a common x-axis, which represents years.
+    """
     fig, ax1 = plt.subplots(figsize=(15, 10))
     df2 = df[df['Entity'] == country]
-    sns.lineplot(x='Year', y='Number of nuclear warheads', ax=ax1, color='red', data=df2)
+    sns.lineplot(x='Year', y='Number of nuclear warheads', ax=ax1, color='red', 
+                 data=df2)
     ax1.set_ylabel('Number of Nuclear Warheads', color='red', fontsize=12)
     ax2 = ax1.twinx()
     sns.lineplot(x='Year', y='max_hostility', ax=ax2, color='blue', data=df2)
@@ -96,6 +129,11 @@ def plot_conflictlvl_stockpile_correlation(df, country):
 
 
 def plot_nuclear_tests(tests_df, map_data):
+    """
+    Given a dataset containing information about all nuclear recorded nuclear tests
+    and another geospatial dataset of the world map, plots the locations of every
+    recorded nuclear tests onto their corresponding location on the map.
+    """
     coordinates = zip(tests_df['Location.Coordinates.Longitude'],
                       tests_df['Location.Coordinates.Latitude']) 
     tests_df['coordinates'] = [Point(lon, lat) for lon, lat in coordinates]
@@ -112,6 +150,13 @@ def plot_nuclear_tests(tests_df, map_data):
 
 
 def merge_tests_and_stockpile(tests_df, stockpile_df):
+    """
+    Given a dataset containing information about all nuclear recorded nuclear tests 
+    and another containing nuclear stockpile data, merges the datasetsbased on matching 
+    country-year columns,  with all data from stockpile being retained if there isn't a
+    match in the tests dataset. Returns the merged dataset with all missing values 
+    filled by 0.
+    """
     stockpile_df2 = stockpile_df[stockpile_df['Year'] <= 1998]
     tests_df2 = tests_df[['Location.Country', 'Date.Year']]
     tests_df2 = tests_df2.groupby(['Location.Country', 'Date.Year']).size().reset_index()
@@ -123,6 +168,11 @@ def merge_tests_and_stockpile(tests_df, stockpile_df):
 
 
 def plot_test_stockpile_correlation(df, country):
+    """
+    Given a merged dataset and a country, plots a dual-axis graph that tracks 
+    the country's stockpile count in red and the number of tests it conducted
+    in blue. Both plots share a common x-axis, which represents years.
+    """
     fig, ax1 = plt.subplots(figsize=(15, 10))
     df2 = df[df['Entity'] == country]
     sns.lineplot(x='Year', y='Number of nuclear warheads', ax=ax1, color='red', data=df2)
@@ -140,7 +190,7 @@ def main():
     dispute_df = pd.read_csv(DISPUTE_FILE)
     map_data = gpd.read_file(MAP_DATA_FILE)
     tests_df = clean_tests(tests_df)
-    
+
     plot_nuclear_tests(tests_df, map_data)
     merged_df1 = merge_tests_and_stockpile(tests_df, stockpile_df)
     plot_test_stockpile_correlation(merged_df1, 'United States')
