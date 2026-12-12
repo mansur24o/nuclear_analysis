@@ -187,6 +187,7 @@ def plot_state_clusters(df):
     sns.move_legend(ax, 'upper left', bbox_to_anchor=(1.02, 1))
     plt.savefig('nuclear_analysis/plots/state_clusters.png', dpi=300,
                 bbox_inches='tight')
+    plt.close(fig)
 
 
 def inc_anomalies(df):
@@ -224,6 +225,7 @@ def plot_anomalies(df, anomaly_df):
     plt.legend(loc='upper left')
     plt.savefig('nuclear_analysis/plots/anomalies.png', dpi=300,
                 bbox_inches='tight')
+    plt.close(fig)
 
 
 def main():
