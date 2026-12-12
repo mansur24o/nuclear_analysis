@@ -33,4 +33,4 @@
     4. Open a terminal in the project's root directory.
     5. Run main using the line: python -m nuclear_analysis.python.main
     6. Run tests using the line: python -m nuclear_analysis.python.tests
-    Important: make sure to use the python file thats nested within the nuclear_analysis file, rather than the one located in the root-level. 
+    Important: make sure to use the python file thats nested within the nuclear_analysis folder, rather than the one located in the root-level. 
