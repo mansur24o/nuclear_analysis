@@ -239,6 +239,7 @@ def main():
     dispute_df = pd.read_csv(DISPUTE_FILE)
     map_data = gpd.read_file(MAP_DATA_FILE)
     tests_df = clean_tests(tests_df)
+    stockpile_df = stockpile_df[stockpile_df['Entity'] != 'Israel']
 
     plot_nuclear_tests(tests_df, map_data)
 

@@ -25,7 +25,7 @@ def clean_dispute(dispute_df):
                             (dispute_df['styear'] <= 2014)]
     dispute_df = dispute_df.replace({
         'stabb': {'USR': 'Russia', 'USA': 'United States',
-                  'UK': 'United Kingdom', 'RUS': 'Russia',
+                  'UKG': 'United Kingdom', 'RUS': 'Russia',
                   'FRN': 'France', 'CHN': 'China',
                   'PAK': 'Pakistan', 'IND': 'India',
                   'PRK': 'North Korea', 'SAF': 'South Africa'}})
