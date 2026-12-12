@@ -5,7 +5,7 @@ def clean_tests(tests_df):
     """
     return tests_df.replace({
         'Location.Country': {'USSR': 'Russia', 'USA': 'United States',
-                             'UKG': 'United Kingdom', 'FRANCE': 'France',
+                             'UK': 'United Kingdom', 'FRANCE': 'France',
                              'CHINA': 'China', 'PAKIST': 'Pakistan',
                              'INDIA': 'India'}
     })
